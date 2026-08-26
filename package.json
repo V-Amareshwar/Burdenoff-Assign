@@ -1,0 +1,25 @@
+{
+  "name": "burdenoff-assign",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "bun --hot run src/server.ts",
+    "gendb": "prisma generate && prisma migrate dev",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "sanity": "bun run typecheck && bun run test"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "prisma": "5"
+  },
+  "peerDependencies": {
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@prisma/client": "5",
+    "graphql": "^17.0.2",
+    "graphql-yoga": "^5.22.0"
+  }
+}
