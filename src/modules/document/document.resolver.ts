@@ -15,7 +15,7 @@ export const documentResolvers = {
         docs.pop() // Remove the extra item that was used to peek ahead
       }
       
-      const endCursor = docs.length > 0 ? docs[docs.length - 1].id : null
+      const endCursor = docs.length > 0 ? docs[docs.length - 1]?.id : null
       
       return {
         nodes: docs,

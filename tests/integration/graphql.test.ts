@@ -19,7 +19,7 @@ describe('GraphQL API Integration Tests', () => {
 
   it('executes full E2E flow against real PostgreSQL', async () => {
     // 1. Create Collection
-    const createColRes = await yoga.fetch('http://yoga/graphql', {
+    const createColRes = await (await yoga.fetch('http://yoga/graphql', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -29,13 +29,13 @@ describe('GraphQL API Integration Tests', () => {
           }
         `
       })
-    }).then(res => res.json())
+    })).json() as any
     
     expect(createColRes.errors).toBeUndefined()
     const colId = createColRes.data.createCollection.id
 
     // 2. Create Document
-    const createDocRes = await yoga.fetch('http://yoga/graphql', {
+    const createDocRes = await (await yoga.fetch('http://yoga/graphql', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -46,12 +46,12 @@ describe('GraphQL API Integration Tests', () => {
         `,
         variables: { colId }
       })
-    }).then(res => res.json())
+    })).json() as any
 
     expect(createDocRes.errors).toBeUndefined()
 
     // 3. Search Document
-    const searchRes = await yoga.fetch('http://yoga/graphql', {
+    const searchRes = await (await yoga.fetch('http://yoga/graphql', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -64,14 +64,14 @@ describe('GraphQL API Integration Tests', () => {
           }
         `
       })
-    }).then(res => res.json())
+    })).json() as any
 
     expect(searchRes.data.documents.nodes.length).toBe(1)
     expect(searchRes.data.documents.nodes[0].title).toBe("Database Test Doc")
   })
   
   it('translates domain errors into GraphQL errors correctly', async () => {
-    const errorRes = await yoga.fetch('http://yoga/graphql', {
+    const errorRes = await (await yoga.fetch('http://yoga/graphql', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -81,7 +81,7 @@ describe('GraphQL API Integration Tests', () => {
           }
         `
       })
-    }).then(res => res.json())
+    })).json() as any
     
     expect(errorRes.errors).toBeDefined()
     expect(errorRes.errors[0].message).toContain('cannot be empty')
