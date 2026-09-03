@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    name: Run Sanity Checks
+    runs-on: ubuntu-latest
+    
+    # We need a PostgreSQL service for our integration tests
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: documentvault
+          POSTGRES_PASSWORD: documentvaultpassword
+          POSTGRES_DB: documentvaultdb
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v1
+        with:
+          bun-version: latest
+
+      - name: Install Dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Generate DB Client & Migrate
+        run: bun run gendb
+        env:
+          DATABASE_URL: postgresql://documentvault:documentvaultpassword@localhost:5432/documentvaultdb?schema=public
+
+      - name: Run Sanity Script (Typecheck + Test)
+        run: bun run sanity
+        env:
+          DATABASE_URL: postgresql://documentvault:documentvaultpassword@localhost:5432/documentvaultdb?schema=public
